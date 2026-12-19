@@ -1,5 +1,7 @@
 # 多重資產 基金/ETF 研究與配置平台
 
+**線上版：** https://multi-asset-etf-research.streamlit.app
+
 示範一套完整的多重資產研究流程：**篩選 → 量化 + 質化評分 → 風格分析 → 組合配置 → 滾動回測 → 壓力測試**。
 以 37 檔全球 ETF 為基金池，資料來自 Yahoo Finance（還原權息價格）。
 
