@@ -40,6 +40,34 @@ def load_prices(tickers: list[str], refresh: bool = False) -> pd.DataFrame:
     return px[[t for t in tickers if t in px.columns]]
 
 
+def fx_tickers(currencies: dict[str, str]) -> list[str]:
+    """非美元標的需要的匯率代碼（每 1 單位外幣兌美元）。"""
+    return sorted({f"{c.upper()}USD=X" for c in currencies.values() if c and c.upper() != "USD"})
+
+
+def prepare(px: pd.DataFrame, currencies: dict[str, str], calendar: str = "SPY") -> pd.DataFrame:
+    """統一為美元計價、對齊美股交易日。
+
+    - 外幣淨值乘上當日匯率換成美元（GBp 先除以 100）
+    - 盧森堡、台灣等不同假日造成的缺值，以前值補最多 5 天（只補上市期間內）
+    """
+    px = px.copy()
+    for t, c in currencies.items():
+        if t not in px or not c or c.upper() == "USD":
+            continue
+        fx = px.get(f"{c.upper()}USD=X")
+        if fx is None:
+            px = px.drop(columns=t)
+            continue
+        scale = 0.01 if c == "GBp" else 1.0
+        px[t] = px[t] * scale * fx.ffill()
+    us_days = px[calendar].dropna().index
+    filled = px.ffill(limit=5)
+    alive = px.notna().cumsum() > 0                     # 上市後才填
+    alive &= px.bfill().notna()                         # 下市後不填
+    return filled.where(alive).loc[us_days]
+
+
 def to_returns(px: pd.DataFrame) -> pd.DataFrame:
     """日報酬；每檔各自從上市日開始，不用前值填補。"""
     return px.pct_change(fill_method=None).iloc[1:]

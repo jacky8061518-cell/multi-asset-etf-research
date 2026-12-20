@@ -1,0 +1,160 @@
+代碼,英文名稱,幣別,發行商,費用率,規模(百萬美元),晨星類別
+SCIEX,Hartford Schroders International Stk I,USD,,0.8,8392.542208,
+SIDNX,Hartford Schroders Intl Multi-Cp Val I,USD,,0.87,3529.12256,
+SEMNX,Hartford Schroders Emerging Mkts Eq I,USD,,1.11,6693.131776,
+SCUIX,Hartford Schroders US Small Cap Opps I,USD,,1.1,164.364336,
+SMDIX,Hartford Schroders US MidCap Opps I,USD,,0.92,1118.17216,
+STWTX,Hartford Schroders Tax-Aware Bond I,USD,,0.49,504.253568,
+HTAB,Hartford Schroders Tax-Aware Bond ETF,USD,Hartford Mutual Funds,0.39,210.222112,Intermediate Core Bond
+HFZTX,Hartford Schroders EmMkts Mlt-Sect Bd R5,USD,,0.57,27.829044,
+SCBIX,Hartford Schroders Core Fixed Income Y,USD,,0.4,69.481232,
+0P0001I2RF,Schroder ISF US Large Cap X Acc USD,USD,,,,
+0P0000CUX3,Schroder ISF Taiwanese Equity C Acc USD,USD,,,319.617376,
+0P00000JN5,Schroder ISF Greater China A Acc USD,USD,,,,
+0P0001I7J9,Schroder ISF China A IZ Acc USD,USD,,1.06,,
+0P00006TVD,Schroder ISF Indian Equity I Acc USD,USD,,,,
+0P00015GS6,Schroder ISF Emerging Asia IZ Acc USD,USD,,,,
+0P000063G7,Schroder ISF Global Energy I Acc USD,USD,,0.06999999999999999,,
+0P0001843D,Schroder ISF Global Gold C Acc USD,USD,,1.04,,
+0P00001E4H,Schroder ISF Global Cities C Acc USD,USD,,,,
+0P00000WAL,Schroder ISF Global Bond I Acc USD,USD,,0.06999999999999999,,
+0P00009XVV.TW,Schroder Taiwan Small & Mid Cap Eq A,TWD,,1.7399999999999998,7332.988928,
+SAGE.L,Schroder Global Equity Active UCITS ETF Accumulation USD,USD,Schroder Investment Management (Europe) S.A.,0.25,1619.9584,
+SEUS.L,Schroder US Equity Active UCITS ETF USD,GBP,Schroder Investment Management (Europe) S.A.,,408.82928,
+SEUP.L,Schroder Europe Equity Active UCITS ETF - EUR,GBP,Schroder Investment Management (Europe) S.A.,,21.829276,
+VT,Vanguard Total World Stock Index Fund ETF Shares,USD,Vanguard,0.06,100843.872256,Global Large-Stock Blend
+VTI,Vanguard Morningstar Total Stock Market ETF,USD,Vanguard,0.03,1772868.993024,Large Blend
+VOO,Vanguard S&P 500 ETF,USD,Vanguard,0.03,1724896.116736,Large Blend
+IVV,iShares Core S&P 500 ETF,USD,iShares,0.03,853376.565248,Large Blend
+SPY,State Street SPDR S&P 500 ETF Trust,USD,State Street Investment Management,0.0945,783604.77696,Large Blend
+RSP,Invesco S&P 500 Equal Weight ETF,USD,Invesco,0.2,103807.729664,Large Blend
+QQQ,Invesco QQQ Trust,USD,Invesco,0.18,462439.645184,Large Growth
+VUG,Vanguard Morningstar Growth ETF,USD,Vanguard,0.03,358819.233792,Large Growth
+VTV,Vanguard Morningstar Value ETF,USD,Vanguard,0.03,261759.991808,Large Value
+VO,Vanguard Morningstar Mid-Cap ETF,USD,Vanguard,0.03,219535.458304,Mid-Cap Blend
+IJH,iShares Core S&P Mid-Cap ETF,USD,iShares,0.05,121237.58592,Mid-Cap Blend
+IWM,iShares Russell 2000 ETF,USD,iShares,0.19,76071.89504,Small Blend
+VB,Vanguard Morningstar Small-Cap ETF,USD,Vanguard,0.03,175905.488896,Small Blend
+VIG,Vanguard Dividend Appreciation Index Fund ETF Shares,USD,Vanguard,0.04,134959.456256,Large Blend
+SCHD,Schwab U.S. Dividend Equity ETF,USD,Schwab ETFs,0.06,123371.577344,Large Value
+DGRO,iShares Core Dividend Growth ETF,USD,iShares,0.08,44915.163136,Large Value
+USMV,iShares MSCI USA Min Vol Factor ETF,USD,iShares,0.15,24024.406016,Large Blend
+QUAL,iShares MSCI USA Quality Factor ETF,USD,iShares,0.15,47129.993216,Large Blend
+MTUM,iShares MSCI USA Momentum Factor ETF,USD,iShares,0.15,16062.319616,Large Blend
+VLUE,iShares MSCI USA Value Factor ETF,USD,iShares,0.15,8667.932672,Large Value
+XLK,State Street Technology Select Sector SPDR ETF,USD,State Street Investment Management,0.08,110050.762752,Technology
+SMH,VanEck Semiconductor ETF,USD,VanEck,0.35,60126.281728,Technology
+XLF,State Street Financial Select Sector SPDR ETF,USD,State Street Investment Management,0.08,53617.238016,Financial
+XLV,State Street Health Care Select Sector SPDR ETF,USD,State Street Investment Management,0.08,47356.424192,Health
+XLE,State Street Energy Select Sector SPDR ETF,USD,State Street Investment Management,0.08,39193.612288,Equity Energy
+XLI,State Street Industrial Select Sector SPDR ETF,USD,State Street Investment Management,0.08,30358.349824,Industrials
+XLY,State Street Consumer Discretionary Select Sector SPDR ETF,USD,State Street Investment Management,0.08,23077.040128,Consumer Cyclical
+XLP,State Street Consumer Staples Select Sector SPDR ETF,USD,State Street Investment Management,0.08,16066.49344,Consumer Defensive
+XLU,State Street Utilities Select Sector SPDR ETF,USD,State Street Investment Management,0.08,23268.374528,Utilities
+GDX,VanEck Gold Miners ETF,USD,VanEck,0.51,24550.414336,Equity Precious Metals
+VEA,Vanguard FTSE Developed Markets Index Fund ETF Shares,USD,Vanguard,0.03,301839.187968,Foreign Large Blend
+EFA,iShares MSCI EAFE ETF,USD,iShares,0.31,75071.995904,Foreign Large Blend
+IEFA,iShares Core MSCI EAFE ETF,USD,iShares,0.08,185105.891328,Foreign Large Blend
+SCZ,iShares MSCI EAFE Small-Cap ETF,USD,iShares,0.4,12415.970304,Foreign Small/Mid Blend
+VGK,Vanguard FTSE Europe ETF,USD,Vanguard,0.06,36321.267712,Europe Stock
+EZU,iShares MSCI Eurozone ETF,USD,iShares,0.5,8816.345088,Europe Stock
+EWU,iShares MSCI United Kingdom ETF,USD,iShares,0.5,3600.009472,Focused Region
+EWG,iShares MSCI Germany ETF,USD,iShares,0.49,2098.679808,Focused Region
+EWJ,iShares MSCI Japan ETF,USD,iShares,0.49,23281.79712,Japan Stock
+DXJ,WisdomTree Japan Hedged Equity Fund,USD,WisdomTree,0.48,6959.200256,Japan Stock
+VPL,Vanguard FTSE Pacific Index Fund ETF Shares,USD,Vanguard,0.07,12146.139136,Focused Region
+EWA,iShares MSCI Australia ETF,USD,iShares,0.5,1223.416064,Focused Region
+VWO,Vanguard FTSE Emerging Markets Index Fund ETF Shares,USD,Vanguard,0.06,153363.365888,Diversified Emerging Mkts
+IEMG,iShares Core MSCI Emerging Markets ETF,USD,iShares,0.09,144046.129152,Diversified Emerging Mkts
+EEM,iShares MSCI Emerging Markets ETF,USD,iShares,0.72,27821.395968,Diversified Emerging Mkts
+AAXJ,iShares MSCI All Country Asia ex Japan ETF,USD,iShares,0.69,3514.964992,Pacific/Asia ex-Japan Stk
+EWT,iShares MSCI Taiwan ETF,USD,iShares,0.59,8695.307264,Greater China Region
+EWY,iShares MSCI South Korea ETF,USD,iShares,0.59,21188.814848,Focused Region
+INDA,iShares MSCI India ETF,USD,iShares,0.61,7603.91424,India Equity
+MCHI,iShares MSCI China ETF,USD,iShares,0.59,5413.842944,Greater China Region
+FXI,iShares China Large-Cap ETF,USD,iShares,0.74,3650.819584,Greater China Region
+KWEB,KraneShares CSI China Internet ETF,USD,KraneShares,0.69,4375.583232,Greater China Region
+EWZ,iShares MSCI Brazil ETF,USD,iShares,0.59,9091.560448,Focused Region
+JEPI,JPMorgan Equity Premium Income ETF,USD,JPMorgan,0.35,46160.273408,Derivative Income
+JEPQ,JPMorgan Nasdaq Equity Premium Income ETF,USD,JPMorgan,0.35,41304.584192,Derivative Income
+DFAC,DFA U.S. Core Equity 2 Portfolio-ETF Class Shares,USD,Dimensional Fund Advisors,0.17,85535.186944,Large Blend
+DYNF,iShares U.S. Equity Factor Rotation Active ETF,USD,iShares,0.26,41323.487232,Large Blend
+CGDV,Capital Group Dividend Value ETF,USD,Capital Group,0.33,37988.319232,Large Value
+CGGR,Capital Group Growth ETF,USD,Capital Group,0.39,25624.307712,Large Growth
+FBCG,Fidelity Blue Chip Growth ETF,USD,Fidelity Investments,0.57,7135.58016,Large Growth
+ARKK,ARK Innovation ETF,USD,ARK ETF Trust,0.75,5837.249536,Mid-Cap Growth
+AVUV,Avantis US Small Cap Value ETF,USD,Avantis Investors,0.25,32064.876544,Small Value
+CGGO,Capital Group Global Growth Equity ETF,USD,Capital Group,0.47,11795.936256,Global Large-Stock Growth
+DFIV,Dimensional International Value ETF,USD,Dimensional Fund Advisors,0.27,21766.656,Foreign Large Value
+AVDV,Avantis International Small Cap Value ETF,USD,Avantis Investors,0.36,19016.69376,Foreign Small/Mid Value
+CGXU,Capital Group International Focus Equity ETF,USD,Capital Group,0.54,6378.575872,Foreign Large Growth
+DFEM,Dimensional Emerging Markets Core Equity 2 ETF,USD,Dimensional Fund Advisors,0.39,8799.57504,Diversified Emerging Mkts
+AVEM,Avantis Emerging Markets Equity ETF,USD,Avantis Investors,0.33,27123.243008,Diversified Emerging Mkts
+AGG,iShares Core U.S. Aggregate Bond ETF,USD,iShares,0.03,138948.132864,Intermediate Core Bond
+BND,Vanguard Total Bond Market Index Fund ETF Shares,USD,Vanguard,0.03,400235.593728,Intermediate Core Bond
+BNDX,Vanguard Total International Bond Index Fund ETF Shares,USD,Vanguard,0.07,124574.18752,Global Bond-USD Hedged
+IAGG,iShares Core International Aggregate Bond ETF,USD,iShares,0.07,13006.573568,Global Bond-USD Hedged
+BWX,State Street SPDR Bloomberg International Treasury Bond ETF,USD,State Street Investment Management,0.35,1339.36,Global Bond
+SHV,iShares 0–1 Year Treasury Bond ETF,USD,iShares,0.15,20918.79424,Ultrashort Bond
+SHY,iShares 1-3 Year Treasury Bond ETF,USD,iShares,0.15,27037.310976,Short Government
+VGSH,Vanguard Short-Term Treasury Index Fund ETF Shares,USD,Vanguard,0.03,41234.997248,Short Government
+IEF,iShares 7-10 Year Treasury Bond ETF,USD,iShares,0.15,45579.825152,Long Government
+VGIT,Vanguard Intermediate-Term Treasury Index Fund ETF Shares,USD,Vanguard,0.03,50877.566976,Intermediate Government
+GOVT,iShares U.S. Treasury Bond ETF,USD,iShares,0.05,38353.77664,Intermediate Government
+TLT,iShares 20+ Year Treasury Bond ETF,USD,iShares,0.15,49064.390656,Long Government
+VGLT,Vanguard Long-Term Treasury Index Fund ETF Shares,USD,Vanguard,0.03,16499.388416,Long Government
+TIP,iShares TIPS Bond ETF,USD,iShares,0.18,14297.300992,Inflation-Protected Bond
+SCHP,Schwab U.S. TIPS ETF,USD,Schwab ETFs,0.03,18513.139712,Inflation-Protected Bond
+VTIP,Vanguard Short-Term Inflation-Protected Securities Index Fund ETF Shares,USD,Vanguard,0.03,74947.321856,Short-Term Inflation-Protected Bond
+MBB,iShares MBS ETF,USD,iShares,0.04,35542.839296,Government Mortgage-Backed Bond
+VMBS,Vanguard Mortgage-Backed Securities Index Fund ETF Shares,USD,Vanguard,0.03,17753.212928,Government Mortgage-Backed Bond
+LQD,iShares iBoxx $ Investment Grade Corporate Bond ETF,USD,iShares,0.14,33528.129536,Corporate Bond
+VCIT,Vanguard Intermediate-Term Corporate Bond Index Fund ETF Shares,USD,Vanguard,0.03,70926.671872,Corporate Bond
+VCSH,Vanguard Short-Term Corporate Bond Index Fund ETF Shares,USD,Vanguard,0.03,53207.064576,Short-Term Bond
+IGIB,iShares 5-10 Year Investment Grade Corporate Bond ETF,USD,iShares,0.04,19962.421248,Corporate Bond
+HYG,iShares iBoxx $ High Yield Corporate Bond ETF,USD,iShares,0.49,17384.067072,High Yield Bond
+JNK,State Street SPDR Bloomberg High Yield Bond ETF,USD,State Street Investment Management,0.4,6077.752832,High Yield Bond
+USHY,iShares Broad USD High Yield Corporate Bond ETF,USD,iShares,0.08,27482.33728,High Yield Bond
+SHYG,iShares 0-5 Year High Yield Corporate Bond ETF,USD,iShares,0.3,7671.412736,High Yield Bond
+BKLN,Invesco Senior Loan ETF,USD,Invesco,0.65,5504.317952,Bank Loan
+FLOT,iShares Floating Rate Bond ETF,USD,iShares,0.15,11810.38592,Ultrashort Bond
+EMB,iShares J.P. Morgan USD Emerging Markets Bond ETF,USD,iShares,0.39,13437.370368,Emerging Markets Bond
+VWOB,Vanguard Emerging Markets Government Bond Index Fund ETF Shares,USD,Vanguard,0.15,6457.844224,Emerging Markets Bond
+EMLC,VanEck J.P. Morgan EM Local Currency Bond ETF,USD,VanEck,0.3,4649.840128,Emerging-Markets Local-Currency Bond
+MUB,iShares National Muni Bond ETF,USD,iShares,0.05,53739.35616,Muni National Interm
+PFF,iShares Preferred and Income Securities ETF,USD,iShares,0.45,10928.643072,Preferred Stock
+JPST,JPMorgan Ultra-Short Income ETF,USD,JPMorgan,0.18,41989.103616,Ultrashort Bond
+MINT,PIMCO Enhanced Short Maturity Active Exchange-Traded Fund,USD,PIMCO,0.36,18580.355072,Ultrashort Bond
+VUSB,Vanguard Ultra-Short Bond ETF,USD,Vanguard,0.1,10156.126208,Ultrashort Bond
+BOND,PIMCO Active Bond Exchange-Traded Fund,USD,PIMCO,0.51,9292.572672,Intermediate Core-Plus Bond
+TOTL,State Street DoubleLine Total Return Tactical ETF,USD,State Street Investment Management,0.55,3695.771136,Intermediate Core-Plus Bond
+FBND,Fidelity Total Bond ETF,USD,Fidelity Investments,0.36,28803.137536,Intermediate Core-Plus Bond
+JCPB,JPMorgan Core Plus Bond ETF,USD,JPMorgan,0.37,18088.482816,Intermediate Core-Plus Bond
+DFCF,Dimensional Core Fixed Income ETF,USD,Dimensional Fund Advisors,0.17,11918.057472,Intermediate Core Bond
+AVIG,Avantis Core Fixed Income ETF,USD,Avantis Investors,0.15,2107.0144,Intermediate Core Bond
+CGCP,Capital Group Core Plus Income ETF,USD,Capital Group,0.34,8652.685312,Intermediate Core-Plus Bond
+BINC,iShares Flexible Income Active ETF,USD,iShares,0.4,17304.219648,Multisector Bond
+JPIE,JPMorgan Income ETF,USD,JPMorgan,0.39,11818.96704,Multisector Bond
+SRLN,State Street Blackstone Senior Loan ETF,USD,State Street Investment Management,0.7,4713.615872,Bank Loan
+FTSL,First Trust Senior Loan Fund,USD,First Trust,0.7,2462.533888,Bank Loan
+GLD,SPDR Gold Shares,USD,State Street Investment Management,0.4,121222.176768,Commodities Focused
+IAU,iShares Gold Trust,USD,iShares,0.25,53899.235328,Commodities Focused
+SLV,iShares Silver Trust,USD,iShares,0.5,21983.102976,Commodities Focused
+VNQ,Vanguard Real Estate Index Fund ETF Shares,USD,Vanguard,0.13,70354.272256,Real Estate
+VNQI,Vanguard Global ex-U.S. Real Estate Index Fund ETF Shares,USD,Vanguard,0.12,3544.004096,Global Real Estate
+IGF,iShares Global Infrastructure ETF,USD,iShares,0.37,10915.013632,Infrastructure
+DBC,Invesco DB Commodity Index Tracking Fund,USD,Invesco,0.85,1609.319424,Commodities Broad Basket
+GSG,iShares S&P GSCI Commodity-Indexed Trust,USD,iShares,0.75,873.68,Commodities Broad Basket
+PDBC,Invesco Optimum Yield Diversified Commodity Strategy No K-1 ETF,USD,Invesco,0.59,6980.16512,Commodities Broad Basket
+DBMF,iMGP DBi Managed Futures Strategy ETF,USD,iM Global Partner Fund Management,0.85,5138.949632,Systematic Trend
+KMLM,KraneShares Mount Lucas Managed Futures Index Strategy ETF,USD,KraneShares,0.9,482.527488,Systematic Trend
+BTAL,AGF U.S. Market Neutral Anti-Beta Fund,USD,AGF Investments LLC,1.25,435.909408,Equity Market Neutral
+AOK,iShares Core 30/70 Conservative Allocation ETF,USD,iShares,0.15,868.011648,Global Conservative Allocation
+AOM,iShares Core 40/60 Moderate Allocation ETF,USD,iShares,0.15,1973.667584,Global Moderately Conservative Allocation
+AOR,iShares Core 60/40 Balanced Allocation ETF,USD,iShares,0.15,4125.137152,Global Moderate Allocation
+AOA,iShares Core 80/20 Aggressive Allocation ETF,USD,iShares,0.15,3401.829376,Global Moderately Aggressive Allocation
+NTSX,WisdomTree U.S. Efficient Core Fund,USD,WisdomTree,0.22,1314.071808,Multi-Asset Overlay
+GAL,State Street Global Allocation ETF,USD,State Street Investment Management,0.35,316.684768,Global Moderate Allocation
+RPAR,RPAR Risk Parity ETF,USD,Evoke,0.52,529.171488,Tactical Allocation
+ACWI,iShares MSCI ACWI ETF,USD,iShares,0.3,32596.559872,Global Large-Stock Blend
+BIL,State Street SPDR Bloomberg 1-3 Month T-Bill ETF,USD,State Street Investment Management,0.1352,51916.959744,Ultrashort Bond

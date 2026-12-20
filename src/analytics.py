@@ -48,8 +48,10 @@ def fund_metrics(r: pd.Series, bench: pd.Series, rf: pd.Series) -> dict:
     dn_cap = rm[dn].mean() / bm[dn].mean() if dn.any() else np.nan
 
     # 一致性：滾動 12 個月超額報酬為正的比例
-    roll = (1 + active).rolling(TD).apply(np.prod, raw=True) - 1
-    consistency = (roll.dropna() > 0).mean() if roll.notna().any() else np.nan
+    # 用對數報酬滾動加總，比 rolling.apply(np.prod) 快兩個數量級
+    lr = np.log1p(r) - np.log1p(bench)
+    roll = lr.rolling(TD).sum().dropna()
+    consistency = (roll > 0).mean() if len(roll) else np.nan
 
     return {
         "年化報酬": cagr,
@@ -70,7 +72,7 @@ def fund_metrics(r: pd.Series, bench: pd.Series, rf: pd.Series) -> dict:
 
 def benchmark_returns(rets: pd.DataFrame) -> dict[str, pd.Series]:
     b6040 = 0.6 * rets["ACWI"] + 0.4 * rets["AGG"]
-    return {"股票": rets["ACWI"], "債券": rets["AGG"], "另類": b6040}
+    return {"股票": rets["ACWI"], "債券": rets["AGG"], "另類": b6040, "多重資產": b6040}
 
 
 def metrics_table(rets: pd.DataFrame, uni: pd.DataFrame) -> pd.DataFrame:
@@ -98,15 +100,15 @@ SCORE_FACTORS = {
 }
 
 
-def quant_score(table: pd.DataFrame, weights: dict[str, float]) -> pd.Series:
-    """在各資產類別內做百分位排名，加權成 0–100 分。"""
+def quant_score(table: pd.DataFrame, weights: dict[str, float], group: str = "資產類別") -> pd.Series:
+    """在同類群組（資產類別或子類別）內做百分位排名，加權成 0–100 分。"""
     total = sum(weights.values()) or 1.0
     score = pd.Series(0.0, index=table.index)
     for f, (_, higher_better) in SCORE_FACTORS.items():
         w = weights.get(f, 0) / total
         if not w:
             continue
-        pct = table.groupby("資產類別")[f].rank(pct=True, ascending=higher_better)
+        pct = table.groupby(group)[f].rank(pct=True, ascending=higher_better)
         score += w * pct.fillna(0.5)
     return score * 100
 

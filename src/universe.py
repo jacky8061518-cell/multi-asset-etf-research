@@ -1,57 +1,198 @@
-"""示範用 ETF 基金池。
+"""基金池定義：被動 ETF、主動 ETF、主動共同基金（含施羅德系列）。
 
-費用率為約略值，僅供示範；正式使用應改接 Morningstar / Bloomberg 等資料源。
+費用率、規模、發行商、幣別等由 src/meta.py 從 Yahoo Finance 自動抓取。
 """
 import pandas as pd
 
-# (代碼, 中文名稱, 資產類別, 子類別, 費用率 %, 發行商)
+P, A = "被動", "主動"
+ETF, MF = "ETF", "共同基金"
+
+# (代碼, 中文名稱, 資產類別, 子類別, 管理方式, 類型)
 _UNIVERSE = [
-    # ── 股票 ─────────────────────────────────────────────
-    ("VTI",  "Vanguard 美國整體股市",       "股票", "美國大型股",   0.03, "Vanguard"),
-    ("VOO",  "Vanguard S&P 500",            "股票", "美國大型股",   0.03, "Vanguard"),
-    ("QQQ",  "Invesco 那斯達克 100",        "股票", "美國成長股",   0.20, "Invesco"),
-    ("IWM",  "iShares 羅素 2000",           "股票", "美國小型股",   0.19, "iShares"),
-    ("VIG",  "Vanguard 股利成長",           "股票", "美國股利",     0.05, "Vanguard"),
-    ("SCHD", "Schwab 美國股利",             "股票", "美國股利",     0.06, "Schwab"),
-    ("USMV", "iShares 美國低波動",          "股票", "美國因子",     0.15, "iShares"),
-    ("QUAL", "iShares 美國品質因子",        "股票", "美國因子",     0.15, "iShares"),
-    ("MTUM", "iShares 美國動能因子",        "股票", "美國因子",     0.15, "iShares"),
-    ("VLUE", "iShares 美國價值因子",        "股票", "美國因子",     0.15, "iShares"),
-    ("VEA",  "Vanguard 已開發市場",         "股票", "已開發非美",   0.05, "Vanguard"),
-    ("EFA",  "iShares MSCI EAFE",           "股票", "已開發非美",   0.35, "iShares"),
-    ("VGK",  "Vanguard 歐洲",               "股票", "歐洲",         0.09, "Vanguard"),
-    ("EWJ",  "iShares MSCI 日本",           "股票", "日本",         0.50, "iShares"),
-    ("VWO",  "Vanguard 新興市場",           "股票", "新興市場",     0.08, "Vanguard"),
-    ("IEMG", "iShares 核心新興市場",        "股票", "新興市場",     0.09, "iShares"),
-    ("EEM",  "iShares MSCI 新興市場",       "股票", "新興市場",     0.70, "iShares"),
-    ("EWT",  "iShares MSCI 台灣",           "股票", "亞洲單一國家", 0.59, "iShares"),
-    ("MCHI", "iShares MSCI 中國",           "股票", "亞洲單一國家", 0.59, "iShares"),
-    ("INDA", "iShares MSCI 印度",           "股票", "亞洲單一國家", 0.64, "iShares"),
-    # ── 債券 ─────────────────────────────────────────────
-    ("AGG",  "iShares 美國綜合債",          "債券", "綜合債",       0.03, "iShares"),
-    ("BND",  "Vanguard 美國總體債",         "債券", "綜合債",       0.03, "Vanguard"),
-    ("BNDX", "Vanguard 國際債（避險）",     "債券", "國際債",       0.07, "Vanguard"),
-    ("SHY",  "iShares 1-3 年美國公債",      "債券", "公債",         0.15, "iShares"),
-    ("IEF",  "iShares 7-10 年美國公債",     "債券", "公債",         0.15, "iShares"),
-    ("TLT",  "iShares 20 年期以上美國公債", "債券", "公債",         0.15, "iShares"),
-    ("TIP",  "iShares 抗通膨債",            "債券", "抗通膨債",     0.18, "iShares"),
-    ("LQD",  "iShares 投資級公司債",        "債券", "投資級公司債", 0.14, "iShares"),
-    ("VCIT", "Vanguard 中期公司債",         "債券", "投資級公司債", 0.04, "Vanguard"),
-    ("HYG",  "iShares 高收益公司債",        "債券", "高收益債",     0.49, "iShares"),
-    ("JNK",  "SPDR 高收益債",               "債券", "高收益債",     0.40, "SPDR"),
-    ("EMB",  "iShares 新興市場美元債",      "債券", "新興市場債",   0.39, "iShares"),
-    # ── 另類 ─────────────────────────────────────────────
-    ("GLD",  "SPDR 黃金",                   "另類", "黃金",         0.40, "SPDR"),
-    ("IAU",  "iShares 黃金",                "另類", "黃金",         0.25, "iShares"),
-    ("VNQ",  "Vanguard 美國不動產 REITs",   "另類", "不動產",       0.13, "Vanguard"),
-    ("DBC",  "Invesco 商品指數",            "另類", "商品",         0.85, "Invesco"),
-    ("PDBC", "Invesco 優化商品",            "另類", "商品",         0.59, "Invesco"),
+    # ════════════════════════ 施羅德 Schroders ════════════════════════
+    # Hartford Schroders：美國註冊，由施羅德北美擔任副顧問
+    ("SCIEX", "施羅德 國際股票（Hartford Schroders）",        "股票", "已開發非美",   A, MF),
+    ("SIDNX", "施羅德 國際多元價值（Hartford Schroders）",    "股票", "已開發非美",   A, MF),
+    ("SEMNX", "施羅德 新興市場股票（Hartford Schroders）",    "股票", "新興市場",     A, MF),
+    ("SCUIX", "施羅德 美國小型股機會（Hartford Schroders）",  "股票", "美國小型股",   A, MF),
+    ("SMDIX", "施羅德 美國中型股機會（Hartford Schroders）",  "股票", "美國中型股",   A, MF),
+    ("STWTX", "施羅德 稅務優化債券（Hartford Schroders）",    "債券", "市政債",       A, MF),
+    ("HTAB",  "施羅德 稅務優化債券 ETF（Hartford Schroders）", "債券", "市政債",      A, ETF),
+    ("HFZTX", "施羅德 新興市場多元債券（Hartford Schroders）", "債券", "新興市場債",   A, MF),
+    ("SCBIX", "施羅德 核心債券（Hartford Schroders）",        "債券", "綜合債",       A, MF),
+    # Schroder ISF 環球系列（盧森堡註冊，USD 累積級別；Yahoo 自 2022 起有淨值）
+    ("0P0001I2RF", "施羅德環球系列 美國大型股",   "股票", "美國大型股",   A, MF),
+    ("0P0000CUX3", "施羅德環球系列 台灣股票",     "股票", "亞洲單一國家", A, MF),
+    ("0P00000JN5", "施羅德環球系列 大中華",       "股票", "大中華",       A, MF),
+    ("0P0001I7J9", "施羅德環球系列 中國 A 股",    "股票", "大中華",       A, MF),
+    ("0P00006TVD", "施羅德環球系列 印度股票",     "股票", "亞洲單一國家", A, MF),
+    ("0P00015GS6", "施羅德環球系列 新興亞洲",     "股票", "新興亞洲",     A, MF),
+    ("0P000063G7", "施羅德環球系列 環球能源",     "股票", "產業：能源",   A, MF),
+    ("0P0001843D", "施羅德環球系列 環球黃金",     "股票", "產業：黃金礦業", A, MF),
+    ("0P00001E4H", "施羅德環球系列 環球城市",     "另類", "不動產",       A, MF),
+    ("0P00000WAL", "施羅德環球系列 環球債券",     "債券", "國際債",       A, MF),
+    # 台灣註冊（新台幣計價，換算為美元）
+    ("0P00009XVV.TW", "施羅德台灣中小基金 A",     "股票", "亞洲單一國家", A, MF),
+    # 歐洲掛牌主動 ETF（2025 年後上市，歷史較短）
+    ("SAGE.L", "施羅德 全球股票主動 UCITS ETF",   "股票", "全球股票",     A, ETF),
+    ("SEUS.L", "施羅德 美國股票主動 UCITS ETF",   "股票", "美國大型股",   A, ETF),
+    ("SEUP.L", "施羅德 歐洲股票主動 UCITS ETF",   "股票", "歐洲",         A, ETF),
+
+    # ════════════════════════ 股票：被動 ETF ════════════════════════
+    ("VT",   "Vanguard 全球股市",           "股票", "全球股票",     P, ETF),
+    ("VTI",  "Vanguard 美國整體股市",       "股票", "美國大型股",   P, ETF),
+    ("VOO",  "Vanguard S&P 500",            "股票", "美國大型股",   P, ETF),
+    ("IVV",  "iShares S&P 500",             "股票", "美國大型股",   P, ETF),
+    ("SPY",  "SPDR S&P 500",                "股票", "美國大型股",   P, ETF),
+    ("RSP",  "Invesco S&P 500 等權重",      "股票", "美國大型股",   P, ETF),
+    ("QQQ",  "Invesco 那斯達克 100",        "股票", "美國成長股",   P, ETF),
+    ("VUG",  "Vanguard 美國成長",           "股票", "美國成長股",   P, ETF),
+    ("VTV",  "Vanguard 美國價值",           "股票", "美國價值股",   P, ETF),
+    ("VO",   "Vanguard 美國中型股",         "股票", "美國中型股",   P, ETF),
+    ("IJH",  "iShares 美國中型股",          "股票", "美國中型股",   P, ETF),
+    ("IWM",  "iShares 羅素 2000",           "股票", "美國小型股",   P, ETF),
+    ("VB",   "Vanguard 美國小型股",         "股票", "美國小型股",   P, ETF),
+    ("VIG",  "Vanguard 股利成長",           "股票", "美國股利",     P, ETF),
+    ("SCHD", "Schwab 美國股利",             "股票", "美國股利",     P, ETF),
+    ("DGRO", "iShares 股利成長",            "股票", "美國股利",     P, ETF),
+    ("USMV", "iShares 美國低波動",          "股票", "美國因子",     P, ETF),
+    ("QUAL", "iShares 美國品質因子",        "股票", "美國因子",     P, ETF),
+    ("MTUM", "iShares 美國動能因子",        "股票", "美國因子",     P, ETF),
+    ("VLUE", "iShares 美國價值因子",        "股票", "美國因子",     P, ETF),
+    ("XLK",  "SPDR 科技類股",               "股票", "產業：科技",   P, ETF),
+    ("SMH",  "VanEck 半導體",               "股票", "產業：科技",   P, ETF),
+    ("XLF",  "SPDR 金融類股",               "股票", "產業：金融",   P, ETF),
+    ("XLV",  "SPDR 醫療保健類股",           "股票", "產業：醫療",   P, ETF),
+    ("XLE",  "SPDR 能源類股",               "股票", "產業：能源",   P, ETF),
+    ("XLI",  "SPDR 工業類股",               "股票", "產業：工業",   P, ETF),
+    ("XLY",  "SPDR 非必需消費類股",         "股票", "產業：消費",   P, ETF),
+    ("XLP",  "SPDR 必需消費類股",           "股票", "產業：消費",   P, ETF),
+    ("XLU",  "SPDR 公用事業類股",           "股票", "產業：公用事業", P, ETF),
+    ("GDX",  "VanEck 黃金礦業",             "股票", "產業：黃金礦業", P, ETF),
+    ("VEA",  "Vanguard 已開發市場",         "股票", "已開發非美",   P, ETF),
+    ("EFA",  "iShares MSCI EAFE",           "股票", "已開發非美",   P, ETF),
+    ("IEFA", "iShares 核心 MSCI EAFE",      "股票", "已開發非美",   P, ETF),
+    ("SCZ",  "iShares EAFE 小型股",         "股票", "已開發非美",   P, ETF),
+    ("VGK",  "Vanguard 歐洲",               "股票", "歐洲",         P, ETF),
+    ("EZU",  "iShares 歐元區",              "股票", "歐洲",         P, ETF),
+    ("EWU",  "iShares MSCI 英國",           "股票", "歐洲",         P, ETF),
+    ("EWG",  "iShares MSCI 德國",           "股票", "歐洲",         P, ETF),
+    ("EWJ",  "iShares MSCI 日本",           "股票", "日本",         P, ETF),
+    ("DXJ",  "WisdomTree 日本避險",         "股票", "日本",         P, ETF),
+    ("VPL",  "Vanguard 太平洋",             "股票", "亞太已開發",   P, ETF),
+    ("EWA",  "iShares MSCI 澳洲",           "股票", "亞太已開發",   P, ETF),
+    ("VWO",  "Vanguard 新興市場",           "股票", "新興市場",     P, ETF),
+    ("IEMG", "iShares 核心新興市場",        "股票", "新興市場",     P, ETF),
+    ("EEM",  "iShares MSCI 新興市場",       "股票", "新興市場",     P, ETF),
+    ("AAXJ", "iShares 亞洲（日本除外）",    "股票", "新興亞洲",     P, ETF),
+    ("EWT",  "iShares MSCI 台灣",           "股票", "亞洲單一國家", P, ETF),
+    ("EWY",  "iShares MSCI 南韓",           "股票", "亞洲單一國家", P, ETF),
+    ("INDA", "iShares MSCI 印度",           "股票", "亞洲單一國家", P, ETF),
+    ("MCHI", "iShares MSCI 中國",           "股票", "大中華",       P, ETF),
+    ("FXI",  "iShares 中國大型股",          "股票", "大中華",       P, ETF),
+    ("KWEB", "KraneShares 中國網路",        "股票", "大中華",       P, ETF),
+    ("EWZ",  "iShares MSCI 巴西",           "股票", "拉丁美洲",     P, ETF),
+
+    # ════════════════════════ 股票：主動 ETF ════════════════════════
+    ("JEPI", "摩根 股票溢價收益（掩護性買權）", "股票", "選擇權收益", A, ETF),
+    ("JEPQ", "摩根 那斯達克溢價收益",       "股票", "選擇權收益",   A, ETF),
+    ("DFAC", "Dimensional 美國核心股票 2",  "股票", "美國大型股",   A, ETF),
+    ("DYNF", "貝萊德 美國因子輪動",         "股票", "美國因子",     A, ETF),
+    ("CGDV", "資本集團 股利價值",           "股票", "美國價值股",   A, ETF),
+    ("CGGR", "資本集團 成長",               "股票", "美國成長股",   A, ETF),
+    ("FBCG", "富達 藍籌成長",               "股票", "美國成長股",   A, ETF),
+    ("ARKK", "ARK 創新",                    "股票", "美國成長股",   A, ETF),
+    ("AVUV", "Avantis 美國小型價值",        "股票", "美國小型股",   A, ETF),
+    ("CGGO", "資本集團 全球成長",           "股票", "全球股票",     A, ETF),
+    ("DFIV", "Dimensional 國際價值",        "股票", "已開發非美",   A, ETF),
+    ("AVDV", "Avantis 國際小型價值",        "股票", "已開發非美",   A, ETF),
+    ("CGXU", "資本集團 國際焦點",           "股票", "已開發非美",   A, ETF),
+    ("DFEM", "Dimensional 新興市場核心",    "股票", "新興市場",     A, ETF),
+    ("AVEM", "Avantis 新興市場",            "股票", "新興市場",     A, ETF),
+
+    # ════════════════════════ 債券：被動 ETF ════════════════════════
+    ("AGG",  "iShares 美國綜合債",          "債券", "綜合債",       P, ETF),
+    ("BND",  "Vanguard 美國總體債",         "債券", "綜合債",       P, ETF),
+    ("BNDX", "Vanguard 國際債（避險）",     "債券", "國際債",       P, ETF),
+    ("IAGG", "iShares 國際綜合債（避險）",  "債券", "國際債",       P, ETF),
+    ("BWX",  "SPDR 國際公債（未避險）",     "債券", "國際債",       P, ETF),
+    ("SHV",  "iShares 短期公債",            "債券", "短期/貨幣",    P, ETF),
+    ("SHY",  "iShares 1-3 年美國公債",      "債券", "短期/貨幣",    P, ETF),
+    ("VGSH", "Vanguard 短期公債",           "債券", "短期/貨幣",    P, ETF),
+    ("IEF",  "iShares 7-10 年美國公債",     "債券", "公債",         P, ETF),
+    ("VGIT", "Vanguard 中期公債",           "債券", "公債",         P, ETF),
+    ("GOVT", "iShares 美國公債",            "債券", "公債",         P, ETF),
+    ("TLT",  "iShares 20 年期以上美國公債", "債券", "長天期公債",   P, ETF),
+    ("VGLT", "Vanguard 長期公債",           "債券", "長天期公債",   P, ETF),
+    ("TIP",  "iShares 抗通膨債",            "債券", "抗通膨債",     P, ETF),
+    ("SCHP", "Schwab 抗通膨債",             "債券", "抗通膨債",     P, ETF),
+    ("VTIP", "Vanguard 短期抗通膨債",       "債券", "抗通膨債",     P, ETF),
+    ("MBB",  "iShares 房貸抵押債",          "債券", "房貸抵押債",   P, ETF),
+    ("VMBS", "Vanguard 房貸抵押債",         "債券", "房貸抵押債",   P, ETF),
+    ("LQD",  "iShares 投資級公司債",        "債券", "投資級公司債", P, ETF),
+    ("VCIT", "Vanguard 中期公司債",         "債券", "投資級公司債", P, ETF),
+    ("VCSH", "Vanguard 短期公司債",         "債券", "投資級公司債", P, ETF),
+    ("IGIB", "iShares 5-10 年投資級債",     "債券", "投資級公司債", P, ETF),
+    ("HYG",  "iShares 高收益公司債",        "債券", "高收益債",     P, ETF),
+    ("JNK",  "SPDR 高收益債",               "債券", "高收益債",     P, ETF),
+    ("USHY", "iShares 廣泛高收益債",        "債券", "高收益債",     P, ETF),
+    ("SHYG", "iShares 短期高收益債",        "債券", "高收益債",     P, ETF),
+    ("BKLN", "Invesco 優先順位貸款",        "債券", "浮動利率/貸款", P, ETF),
+    ("FLOT", "iShares 浮動利率債",          "債券", "浮動利率/貸款", P, ETF),
+    ("EMB",  "iShares 新興市場美元債",      "債券", "新興市場債",   P, ETF),
+    ("VWOB", "Vanguard 新興市場政府債",     "債券", "新興市場債",   P, ETF),
+    ("EMLC", "VanEck 新興市場當地貨幣債",   "債券", "新興市場債",   P, ETF),
+    ("MUB",  "iShares 美國市政債",          "債券", "市政債",       P, ETF),
+    ("PFF",  "iShares 優先股",              "債券", "優先股",       P, ETF),
+
+    # ════════════════════════ 債券：主動 ETF ════════════════════════
+    ("JPST", "摩根 超短期收益",             "債券", "短期/貨幣",    A, ETF),
+    ("MINT", "PIMCO 增強型短期",            "債券", "短期/貨幣",    A, ETF),
+    ("VUSB", "Vanguard 超短期債券",         "債券", "短期/貨幣",    A, ETF),
+    ("BOND", "PIMCO 主動債券",              "債券", "綜合債",       A, ETF),
+    ("TOTL", "DoubleLine 總報酬",           "債券", "綜合債",       A, ETF),
+    ("FBND", "富達 總體債券",               "債券", "綜合債",       A, ETF),
+    ("JCPB", "摩根 核心增值債券",           "債券", "綜合債",       A, ETF),
+    ("DFCF", "Dimensional 核心固定收益",    "債券", "綜合債",       A, ETF),
+    ("AVIG", "Avantis 核心固定收益",        "債券", "綜合債",       A, ETF),
+    ("CGCP", "資本集團 核心增值收益",       "債券", "綜合債",       A, ETF),
+    ("BINC", "貝萊德 彈性收益",             "債券", "多重策略債",   A, ETF),
+    ("JPIE", "摩根 收益",                   "債券", "多重策略債",   A, ETF),
+    ("SRLN", "SSGA 優先順位貸款",           "債券", "浮動利率/貸款", A, ETF),
+    ("FTSL", "First Trust 優先順位貸款",    "債券", "浮動利率/貸款", A, ETF),
+
+    # ════════════════════════ 另類 ════════════════════════
+    ("GLD",  "SPDR 黃金",                   "另類", "黃金",         P, ETF),
+    ("IAU",  "iShares 黃金",                "另類", "黃金",         P, ETF),
+    ("SLV",  "iShares 白銀",                "另類", "貴金屬",       P, ETF),
+    ("VNQ",  "Vanguard 美國不動產 REITs",   "另類", "不動產",       P, ETF),
+    ("VNQI", "Vanguard 國際不動產",         "另類", "不動產",       P, ETF),
+    ("IGF",  "iShares 全球基礎建設",        "另類", "基礎建設",     P, ETF),
+    ("DBC",  "Invesco 商品指數",            "另類", "商品",         P, ETF),
+    ("GSG",  "iShares 標普 GSCI 商品",      "另類", "商品",         P, ETF),
+    ("PDBC", "Invesco 優化商品",            "另類", "商品",         A, ETF),
+    ("DBMF", "iMGP 管理期貨",               "另類", "管理期貨",     A, ETF),
+    ("KMLM", "KFA 管理期貨",                "另類", "管理期貨",     P, ETF),
+    ("BTAL", "AGF 市場中性反貝塔",          "另類", "市場中性",     P, ETF),
+
+    # ════════════════════════ 多重資產 ════════════════════════
+    ("AOK",  "iShares 保守型配置（30/70）", "多重資產", "保守配置", P, ETF),
+    ("AOM",  "iShares 穩健型配置（40/60）", "多重資產", "穩健配置", P, ETF),
+    ("AOR",  "iShares 成長型配置（60/40）", "多重資產", "成長配置", P, ETF),
+    ("AOA",  "iShares 積極型配置（80/20）", "多重資產", "積極配置", P, ETF),
+    ("NTSX", "WisdomTree 90/60 效率核心",   "多重資產", "成長配置", P, ETF),
+    ("GAL",  "SPDR 全球配置",               "多重資產", "穩健配置", A, ETF),
+    ("RPAR", "RPAR 風險平價",               "多重資產", "風險平價", A, ETF),
 ]
 
-ASSET_CLASSES = ["股票", "債券", "另類"]
+ASSET_CLASSES = ["股票", "債券", "另類", "多重資產"]
 
-# 同類比較基準：股票 → 全球股市；債券 → 美國綜合債；另類 → 60/40 股債組合
-BENCHMARK_LABEL = {"股票": "ACWI 全球股市", "債券": "AGG 美國綜合債", "另類": "60/40 股債"}
+# Yahoo 對機構級別（I / IZ）只給不含管理費的費用，與零售級別不可比，改為不顯示
+FEE_OVERRIDE = {"0P000063G7": None, "0P00000WAL": None, "0P0001I7J9": None}
+
+# 同類比較基準
+BENCHMARK_LABEL = {"股票": "ACWI 全球股市", "債券": "AGG 美國綜合債",
+                   "另類": "60/40 股債", "多重資產": "60/40 股債"}
 
 # 資料下載時額外需要的代碼（基準與無風險利率代理）
 EXTRA_TICKERS = ["ACWI", "BIL"]
@@ -83,8 +224,9 @@ STRESS_SCENARIOS = {
 
 def universe_df() -> pd.DataFrame:
     df = pd.DataFrame(
-        _UNIVERSE, columns=["代碼", "名稱", "資產類別", "子類別", "費用率", "發行商"]
+        _UNIVERSE, columns=["代碼", "名稱", "資產類別", "子類別", "管理方式", "類型"]
     )
+    df["施羅德"] = df["名稱"].str.startswith("施羅德")
     return df.set_index("代碼")
 
 

@@ -11,20 +11,37 @@ import streamlit as st
 from src import analytics as A
 from src import backtest as B
 from src import data as D
+from src import meta as M
 from src import optimizer as O
 from src import universe as U
 
 st.set_page_config(page_title="多重資產 ETF 研究與配置", layout="wide")
 
-CLASS_COLORS = {"股票": "#2a6fdb", "債券": "#e08a1e", "另類": "#2e9e6a"}
+CLASS_COLORS = {"股票": "#2a6fdb", "債券": "#e08a1e", "另類": "#2e9e6a", "多重資產": "#8e5cc7"}
+STYLE_COLORS = {"被動": "#9aa5b1", "主動": "#2a6fdb"}
 PCT = "{:.1%}"
 
 
 # ───────────────────────── 資料 ─────────────────────────
-@st.cache_data(show_spinner="下載價格資料中…")
-def get_returns(refresh_token: int) -> pd.DataFrame:
-    px_ = D.load_prices(U.all_tickers(), refresh=refresh_token > 0)
-    return D.to_returns(px_)
+@st.cache_data(show_spinner="下載價格與基金資料中…")
+def get_data(refresh_token: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    refresh = refresh_token > 0
+    meta = M.load_meta(U.all_tickers(), refresh=refresh)
+    ccy = meta["幣別"].fillna("USD").to_dict()
+    fx = D.fx_tickers(ccy)
+    px_ = D.prepare(D.load_prices(U.all_tickers() + fx, refresh=refresh), ccy)
+    return D.to_returns(px_.drop(columns=fx, errors="ignore")), meta
+
+
+def build_universe(meta: pd.DataFrame) -> pd.DataFrame:
+    u = U.universe_df().join(meta)
+    for t, fee in U.FEE_OVERRIDE.items():
+        u.loc[t, "費用率"] = fee
+    hartford = u["名稱"].str.contains("Hartford")
+    u.loc[u["施羅德"], "發行商"] = "施羅德"
+    u.loc[hartford, "發行商"] = "施羅德（Hartford 副顧問）"
+    u["費用率"] = pd.to_numeric(u["費用率"], errors="coerce")
+    return u
 
 
 @st.cache_data(show_spinner="計算量化指標中…")
@@ -59,13 +76,11 @@ def perf_row(r: pd.Series, rf: pd.Series) -> dict:
             "最大回撤": mdd, "Calmar": cagr / abs(mdd)}
 
 
-uni = U.universe_df()
-classes = uni["資產類別"].to_dict()
-
 # ───────────────────────── 側欄 ─────────────────────────
 with st.sidebar:
     st.header("全域設定")
-    years = st.select_slider("分析期間（年）", options=[3, 5, 7, 10], value=5)
+    years = st.select_slider("分析期間（年）", options=[3, 5, 7, 10], value=3,
+                             help="施羅德環球系列在 Yahoo 只有 2022 年起的淨值，選 3 年才會納入評分。")
     if "refresh" not in st.session_state:
         st.session_state.refresh = 0
     if st.button("重新下載最新價格"):
@@ -73,10 +88,13 @@ with st.sidebar:
         st.cache_data.clear()
 
 try:
-    rets = get_returns(st.session_state.refresh)
+    rets, meta = get_data(st.session_state.refresh)
 except Exception as e:  # noqa: BLE001
     st.error(f"價格資料載入失敗：{e}")
     st.stop()
+
+uni = build_universe(meta)
+classes = uni["資產類別"].to_dict()
 
 end = rets.index[-1]
 start = rets.index[rets.index.searchsorted(end - pd.DateOffset(years=years))]
@@ -90,7 +108,8 @@ with st.sidebar:
         f"無風險利率（BIL 代理）：{rf_annual:.2%}"
     )
     st.divider()
-    st.caption("同類基準：股票 → ACWI、債券 → AGG、另類 → 60/40")
+    st.caption("同類基準：股票 → ACWI、債券 → AGG、另類與多重資產 → 60/40")
+    st.caption("非美元標的（台幣、英鎊）已依當日匯率換算為美元。")
     st.caption("僅供研究示範，不構成投資建議。")
 
 st.title("多重資產 基金/ETF 研究與配置平台")
@@ -104,29 +123,51 @@ with tabs[0]:
     st.subheader("基金池篩選")
     c1, c2, c3 = st.columns(3)
     pick_cls = c1.multiselect("資產類別", U.ASSET_CLASSES, default=U.ASSET_CLASSES)
-    max_fee = c2.slider("最高費用率（%）", 0.0, 1.0, 0.75, 0.05)
-    min_hist = c3.slider("最短成立年數", 0, 15, years)
+    pick_style = c2.multiselect("管理方式", ["被動", "主動"], default=["被動", "主動"])
+    pick_type = c3.multiselect("類型", ["ETF", "共同基金"], default=["ETF", "共同基金"])
+    c1, c2, c3, c4 = st.columns(4)
+    max_fee = c1.slider("最高費用率（%）", 0.0, 2.0, 1.5, 0.05)
+    min_aum = c2.number_input("最低規模（百萬美元）", 0, 50_000, 0, 100,
+                              help="查不到規模的標的不受此條件限制")
+    min_hist = c3.slider("最短資料年數", 0, 15, years)
+    only_sch = c4.toggle("只看施羅德", value=False)
 
     hist_years = ((end - first_date.reindex(uni.index)).dt.days / 365.25).round(1)
-    screen = uni.assign(成立年數=hist_years)
+    screen = uni.assign(資料年數=hist_years)
+    aum = screen["規模(百萬美元)"]
     passed = screen[
         screen["資產類別"].isin(pick_cls)
-        & (screen["費用率"] <= max_fee)
-        & (screen["成立年數"] >= min_hist)
+        & screen["管理方式"].isin(pick_style)
+        & screen["類型"].isin(pick_type)
+        & ((screen["費用率"] <= max_fee) | screen["費用率"].isna())
+        & ((aum >= min_aum) | aum.isna())
+        & (screen["資料年數"] >= min_hist)
+        & (screen["施羅德"] | (not only_sch))
     ]
-    st.metric("通過篩選", f"{len(passed)} / {len(uni)} 檔")
-    if min_hist < years:
-        st.info(f"成立年數低於分析期間（{years} 年）的標的，在指標計算時會因資料不足被排除。")
 
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("通過篩選", len(passed), help=f"基金池共 {len(uni)} 檔")
+    m2.metric("被動", int((passed["管理方式"] == "被動").sum()))
+    m3.metric("主動", int((passed["管理方式"] == "主動").sum()))
+    m4.metric("施羅德", int(passed["施羅德"].sum()))
+    if min_hist < years:
+        st.info(f"資料年數低於分析期間（{years} 年）的標的，在指標計算時會因資料不足被排除。")
+
+    show = screen.assign(通過=screen.index.isin(passed.index))[
+        ["名稱", "資產類別", "子類別", "管理方式", "類型", "發行商", "費用率",
+         "規模(百萬美元)", "資料年數", "幣別", "晨星類別", "英文名稱", "通過"]]
     st.dataframe(
-        screen.assign(通過=screen.index.isin(passed.index)),
+        show.sort_values(["通過", "資產類別", "子類別"], ascending=[False, True, True]),
         column_config={
             "費用率": st.column_config.NumberColumn(format="%.2f%%"),
-            "成立年數": st.column_config.NumberColumn(format="%.1f 年"),
+            "規模(百萬美元)": st.column_config.NumberColumn(format="%,.0f"),
+            "資料年數": st.column_config.NumberColumn(format="%.1f 年"),
             "通過": st.column_config.CheckboxColumn(),
         },
-        width="stretch", height=420,
+        width="stretch", height=480,
     )
+    st.caption("費用率與規模來自 Yahoo Finance，部分境外基金查不到；"
+               "「資料年數」是 Yahoo 上可取得的淨值歷史，不一定等於基金成立年數。")
 
 # ───────────────────────── ② 評分 ─────────────────────────
 metrics = get_metrics(rets, start)
@@ -139,7 +180,9 @@ with tabs[1]:
         st.warning("沒有標的通過篩選或有足夠資料。")
         st.stop()
 
-    with st.expander("量化因子權重（各資產類別內做百分位排名）", expanded=False):
+    peer = st.radio("同類比較群組", ["資產類別", "子類別"], index=1, horizontal=True,
+                    help="子類別較精細（例如新興市場股票只和新興市場股票比），但部分群組檔數較少")
+    with st.expander("量化因子權重（在同類群組內做百分位排名）", expanded=False):
         cols = st.columns(len(A.SCORE_FACTORS))
         qw = {f: cols[i].slider(f, 0.0, 1.0, d, 0.05, key=f"w_{f}")
               for i, (f, (d, _)) in enumerate(A.SCORE_FACTORS.items())}
@@ -147,24 +190,26 @@ with tabs[1]:
     with st.expander("質化評分（1–5 分，可直接編輯）", expanded=False):
         st.caption("流動性：成交量與價差｜發行商實力：規模與營運紀錄｜追蹤品質：追蹤誤差與複製方式｜"
                    "成本結構：費用與稅務｜策略適配：是否符合產品目標與團隊觀點")
-        if "qual" not in st.session_state:
-            st.session_state.qual = pd.DataFrame(3, index=uni.index, columns=A.QUAL_FACTORS)
+        if "qual_v2" not in st.session_state:
+            st.session_state.qual_v2 = pd.DataFrame(3, index=uni.index, columns=A.QUAL_FACTORS)
         qual = st.data_editor(
-            st.session_state.qual,
+            st.session_state.qual_v2,
             column_config={f: st.column_config.NumberColumn(min_value=1, max_value=5, step=1)
                            for f in A.QUAL_FACTORS},
             key="qual_editor", width="stretch", height=300,
         )
     qual_weight = st.slider("質化分數占總分比重", 0.0, 1.0, 0.3, 0.05)
 
-    table["量化分數"] = A.quant_score(table, qw)
+    table["量化分數"] = A.quant_score(table, qw, group=peer)
     table["質化分數"] = A.qual_score(qual.reindex(table.index))
     table["總分"] = (1 - qual_weight) * table["量化分數"] + qual_weight * table["質化分數"]
-    table["類內排名"] = table.groupby("資產類別")["總分"].rank(ascending=False).astype(int)
-    table = table.sort_values(["資產類別", "總分"], ascending=[True, False])
+    table["類內排名"] = table.groupby(peer)["總分"].rank(ascending=False).astype(int)
+    table["同類檔數"] = table.groupby(peer)["總分"].transform("size")
+    table = table.sort_values(["資產類別", peer, "總分"], ascending=[True, True, False])
 
-    show_cols = ["名稱", "資產類別", "子類別", "總分", "量化分數", "質化分數", "類內排名",
-                 "年化報酬", "年化波動", "Sharpe", "最大回撤", "資訊比率", "下檔捕獲", "費用率"]
+    show_cols = ["名稱", "資產類別", "子類別", "管理方式", "總分", "量化分數", "質化分數",
+                 "類內排名", "同類檔數", "年化報酬", "年化波動", "Sharpe", "最大回撤", "資訊比率",
+                 "下檔捕獲", "費用率"]
     st.dataframe(
         table[show_cols],
         column_config={
@@ -182,14 +227,54 @@ with tabs[1]:
         width="stretch", height=460,
     )
 
+    # ── 施羅德 vs 同類最佳被動
+    sch = table[table["施羅德"]]
+    if not sch.empty:
+        st.markdown("#### 施羅德產品 vs 同子類別最佳被動 ETF")
+        st.caption("主動管理是否值得它的費用？比較每檔施羅德產品與同子類別總分最高的被動 ETF。")
+        rows = []
+        for t, r in sch.iterrows():
+            peers = table[(table["子類別"] == r["子類別"]) & (table["管理方式"] == "被動")]
+            best = peers["總分"].idxmax() if not peers.empty else None
+            sub = table[table["子類別"] == r["子類別"]]
+            rows.append({
+                "代碼": t, "施羅德產品": r["名稱"], "子類別": r["子類別"],
+                "子類別排名": f"{int(sub['總分'].rank(ascending=False)[t])} / {len(sub)}",
+                "總分": r["總分"],
+                "對照被動 ETF": f"{best} {table.loc[best, '名稱']}" if best else "（無同類被動）",
+                "被動總分": table.loc[best, "總分"] if best else np.nan,
+                "年化報酬差": r["年化報酬"] - table.loc[best, "年化報酬"] if best else np.nan,
+                "Sharpe 差": r["Sharpe"] - table.loc[best, "Sharpe"] if best else np.nan,
+                "費用差": (r["費用率"] - table.loc[best, "費用率"]) if best else np.nan,
+            })
+        cmp_ = pd.DataFrame(rows).set_index("代碼")
+        st.dataframe(cmp_, width="stretch", column_config={
+            "總分": st.column_config.NumberColumn(format="%.0f"),
+            "被動總分": st.column_config.NumberColumn(format="%.0f"),
+            "年化報酬差": st.column_config.NumberColumn(format="percent"),
+            "Sharpe 差": st.column_config.NumberColumn(format="%+.2f"),
+            "費用差": st.column_config.NumberColumn(format="%+.2f%%"),
+        })
+
+    color_by = st.radio("散佈圖顏色", ["資產類別", "管理方式"], horizontal=True)
+    plot_df = table.reset_index().assign(
+        標記=lambda d: np.where(d["施羅德"], "施羅德", "其他"))
     fig = px.scatter(
-        table.reset_index(), x="年化波動", y="年化報酬", color="資產類別", size="總分",
-        text="代碼", hover_name="名稱", color_discrete_map=CLASS_COLORS, size_max=28,
+        plot_df, x="年化波動", y="年化報酬", color=color_by, size="總分", symbol="標記",
+        symbol_map={"施羅德": "star", "其他": "circle"}, hover_name="名稱",
+        hover_data={"代碼": True, "子類別": True, "總分": ":.0f"},
+        color_discrete_map=CLASS_COLORS if color_by == "資產類別" else STYLE_COLORS,
+        size_max=22,
     )
-    fig.update_traces(textposition="top center")
-    fig.update_layout(title="風險 / 報酬（泡泡大小 = 總分）", height=480,
+    fig.update_layout(title="風險 / 報酬（泡泡大小 = 總分，星號 = 施羅德）", height=520,
                       xaxis_tickformat=".0%", yaxis_tickformat=".0%")
     st.plotly_chart(fig, width="stretch")
+
+    by_style = table.groupby(["資產類別", "管理方式"])[["總分", "Sharpe", "費用率"]].median()
+    by_style["檔數"] = table.groupby(["資產類別", "管理方式"]).size()
+    st.markdown("#### 主動 vs 被動（中位數）")
+    st.dataframe(by_style.style.format({"總分": "{:.0f}", "Sharpe": "{:.2f}",
+                                        "費用率": "{:.2f}%", "檔數": "{:.0f}"}), width="stretch")
 
     with st.expander("完整指標說明"):
         st.markdown(
@@ -197,7 +282,7 @@ with tabs[1]:
             "- **資訊比率**：相對同類基準的超額報酬 ÷ 追蹤誤差\n"
             "- **上/下檔捕獲**：基準上漲 / 下跌月份中，標的平均報酬 ÷ 基準平均報酬（下檔越低越好）\n"
             "- **超額一致性**：滾動 12 個月勝過基準的比例\n"
-            "- 分數在**資產類別內**排名，避免拿債券和股票直接比較"
+            "- 分數在**同類群組內**排名，避免拿債券和股票直接比較"
         )
         st.dataframe(table[["Alpha", "Beta", "追蹤誤差", "上檔捕獲", "超額一致性", "Calmar"]]
                      .style.format("{:.2f}"), width="stretch")
@@ -241,12 +326,12 @@ with tabs[2]:
 # ───────────────────────── ④ 組合配置 ─────────────────────────
 with tabs[3]:
     st.subheader("組合配置")
-    n_top = {"股票": 3, "債券": 3, "另類": 2}
-    # 每個子類別只取最高分一檔，避免重複曝險（例如兩檔高收益債）
-    best_per_sub = table.sort_values("總分", ascending=False).drop_duplicates("子類別")
-    default_sel = [t for c, g in best_per_sub.groupby("資產類別")
-                   for t in g.nlargest(n_top.get(c, 2), "總分").index]
-    sel = st.multiselect("納入標的（預設為各類總分前幾名）", table.index, default=default_sel,
+    # 預設：每個核心子類別取總分最高一檔，避免產業型或重複曝險
+    core = ["美國大型股", "已開發非美", "新興市場", "綜合債", "投資級公司債", "高收益債",
+            "黃金", "不動產"]
+    default_sel = [table[table["子類別"] == c]["總分"].idxmax()
+                   for c in core if (table["子類別"] == c).any()]
+    sel = st.multiselect("納入標的（預設為各核心子類別總分最高者）", table.index, default=default_sel,
                          format_func=lambda t: f"{t} {uni.loc[t, '名稱']}")
 
     c1, c2, c3 = st.columns(3)
@@ -254,11 +339,13 @@ with tabs[3]:
     ub = c2.slider("單一標的上限", 0.10, 1.0, 0.30, 0.05)
     lb = c3.slider("單一標的下限", 0.0, 0.10, 0.02, 0.01)
 
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3, c4 = st.columns(4)
     eq = c1.slider("股票類比重區間", 0.0, 1.0, (0.20, 0.70), 0.05)
     fi = c2.slider("債券類比重區間", 0.0, 1.0, (0.20, 0.70), 0.05)
     alt = c3.slider("另類比重區間", 0.0, 1.0, (0.0, 0.20), 0.05)
-    cons = O.Constraints(lb=lb, ub=ub, groups=(("股票", *eq), ("債券", *fi), ("另類", *alt)))
+    ma = c4.slider("多重資產比重區間", 0.0, 1.0, (0.0, 0.30), 0.05)
+    cons = O.Constraints(lb=lb, ub=ub, groups=(("股票", *eq), ("債券", *fi), ("另類", *alt),
+                                               ("多重資產", *ma)))
 
     bl = None
     if method == "black_litterman":

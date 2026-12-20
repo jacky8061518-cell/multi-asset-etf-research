@@ -3,9 +3,19 @@
 **線上版：** https://multi-asset-etf-research.streamlit.app
 
 示範一套完整的多重資產研究流程：**篩選 → 量化 + 質化評分 → 風格分析 → 組合配置 → 滾動回測 → 壓力測試**。
-以 37 檔全球 ETF 為基金池，資料來自 Yahoo Finance（還原權息價格）。
+基金池共 157 檔（被動 ETF、主動 ETF、主動共同基金），涵蓋股票、債券、另類、多重資產四大類，
+並收錄 23 檔施羅德產品。價格、費用率、規模皆來自 Yahoo Finance。
 
-> 僅供研究示範，不構成投資建議。費用率為約略值。
+> 僅供研究示範，不構成投資建議。
+
+### 施羅德產品
+
+| 系列 | 檔數 | 說明 |
+|---|---|---|
+| Hartford Schroders | 9 | 美國註冊、由施羅德北美副顧問的股票與債券基金（含 HTAB ETF），歷史最長可回溯至 2007 |
+| Schroder ISF 環球系列 | 10 | 盧森堡註冊、USD 累積級別；Yahoo 僅有 2022 年起淨值，分析期間選 3 年才會納入評分 |
+| 施羅德台灣中小基金 | 1 | 台灣註冊、新台幣計價，依匯率換算為美元 |
+| 施羅德主動 UCITS ETF | 3 | 倫敦掛牌（全球、美國、歐洲股票），2025 年後上市，僅出現在篩選頁 |
 
 ## 執行
 
@@ -21,8 +31,8 @@ uv pip install --python .venv/bin/python -r requirements.txt
 
 | 分頁 | 內容 | 方法 |
 |---|---|---|
-| ① 基金池篩選 | 依資產類別、費用率、成立年數過濾 | — |
-| ② 量化 + 質化評分 | 同類百分位評分 + 5 項質化盡職調查分數，權重皆可調 | Sharpe、Sortino、最大回撤、資訊比率、上/下檔捕獲率、Alpha/Beta、超額一致性；同類基準：股票 ACWI、債券 AGG、另類 60/40 |
+| ① 基金池篩選 | 依資產類別、主動/被動、ETF/基金、費用率、規模、資料年數過濾，可只看施羅德 | — |
+| ② 量化 + 質化評分 | 同類（資產類別或子類別）百分位評分 + 5 項質化盡職調查分數；施羅德產品 vs 同子類別最佳被動 ETF；主動 vs 被動中位數比較 | Sharpe、Sortino、最大回撤、資訊比率、上/下檔捕獲率、Alpha/Beta、超額一致性；同類基準：股票 ACWI、債券 AGG、另類 60/40 |
 | ③ 風格分析 | 看出標的實際曝險、偵測風格漂移 | Sharpe (1992) Returns-based Style Analysis，含滾動 2 年窗 |
 | ④ 組合配置 | 單一標的上下限、資產類別區間限制 | 等權重、最小變異數、最大 Sharpe（報酬收縮）、風險平價、Black-Litterman（Idzorek 信心）；共變異數用 Ledoit-Wolf 收縮 |
 | ⑤ 滾動回測 | 與 60/40、等權重比較 | Walk-forward：每次再平衡只用當時以前的資料；權重漂移、換手率扣成本 |
@@ -35,7 +45,8 @@ uv pip install --python .venv/bin/python -r requirements.txt
 ```
 app.py              Streamlit 介面
 src/universe.py     基金池、基準、風格指數、壓力情境定義
-src/data.py         價格下載與快取
+src/data.py         價格下載與快取、匯率換算、交易日對齊
+src/meta.py         費用率、規模、發行商等基金資料
 src/analytics.py    指標、評分、風格分析
 src/optimizer.py    共變異數估計、配置方法、Black-Litterman
 src/backtest.py     滾動回測、壓力測試
@@ -43,7 +54,8 @@ src/backtest.py     滾動回測、壓力測試
 
 ## 實務延伸方向
 
-- 改接 Morningstar / Bloomberg / Lipper，納入主動型基金與境外基金（需確認在台核備可銷售）
+- 改接 Morningstar / Bloomberg / Lipper：取得境外基金完整淨值歷史、零售級別費用率，並確認在台核備可銷售
+- 不同時區市場（盧森堡、台灣）的日報酬有非同步問題，正式版可改用週報酬估計相關性
 - 持股穿透：產業、國家、因子曝險與子基金持股重疊
 - 績效歸因：配置效果 vs 選基效果（Brinson）
 - 收益型商品：配息來源與可持續性分析

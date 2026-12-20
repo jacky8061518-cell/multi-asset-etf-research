@@ -136,7 +136,11 @@ def optimize(
         info["mu"] = pd.Series(m, index=tickers)
         obj = lambda w: -(w @ m - rf) / np.sqrt(w @ S @ w)
     elif method == "risk_parity":
-        obj = lambda w: np.sum((risk_contrib(w, S) - 1 / n) ** 2) * 1e3
+        # 以反波動權重為起點，目標函數用百分比尺度，SLSQP 較容易收斂
+        iv = 1 / np.sqrt(np.diag(S))
+        x0 = np.clip(iv / iv.sum(), cons.lb, cons.ub)
+        x0 /= x0.sum()
+        obj = lambda w: np.sum((risk_contrib(w, S) * 100 - 100 / n) ** 2)
     elif method == "black_litterman":
         bl = bl or BLViews()
         post = black_litterman(cov, bl, x0)
@@ -146,12 +150,20 @@ def optimize(
         raise ValueError(method)
 
     res = minimize(obj, x0, method="SLSQP", bounds=bounds, constraints=cs,
-                   options={"maxiter": 1000, "ftol": 1e-12})
+                   options={"maxiter": 2000, "ftol": 1e-10})
     w = np.clip(res.x, 0, None)
     w /= w.sum()
-    info["ok"] = bool(res.success)
-    if not res.success:
-        info["msg"] = f"最佳化未完全收斂（{res.message}），限制條件可能互相衝突。"
+    # SLSQP 在解落在邊界時常回報 linesearch 失敗，但解本身可行；以實際是否滿足限制判斷
+    tol = 1e-4
+    feasible = (w >= cons.lb - tol).all() and (w <= cons.ub + tol).all() and all(
+        c["fun"](w) >= -tol for c in cs if c["type"] == "ineq")
+    info["ok"] = bool(res.success or feasible)
+    at_bound = [t for t, x in zip(tickers, w) if x >= cons.ub - tol or x <= cons.lb + tol]
+    if not info["ok"]:
+        info["msg"] = f"最佳化未收斂（{res.message}），限制條件可能互相衝突。"
+    elif method == "risk_parity" and at_bound:
+        info["msg"] = (f"{', '.join(at_bound)} 觸及單一標的上下限，"
+                       "風險貢獻無法完全均等，已取限制內最接近的解。")
     return pd.Series(w, index=tickers), info
 
 
