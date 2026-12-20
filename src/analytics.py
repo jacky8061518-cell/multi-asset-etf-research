@@ -91,12 +91,13 @@ def metrics_table(rets: pd.DataFrame, uni: pd.DataFrame) -> pd.DataFrame:
 # ───────────────────────── 同類評分 ─────────────────────────
 # 指標 → (預設權重, 越高越好?)
 SCORE_FACTORS = {
-    "Sharpe":   (0.25, True),
-    "Sortino":  (0.10, True),
+    "Sharpe":   (0.20, True),
+    "年化報酬": (0.15, True),
     "最大回撤": (0.15, True),   # 回撤是負數，越接近 0 越好
-    "資訊比率": (0.20, True),
-    "下檔捕獲": (0.15, False),
+    "資訊比率": (0.15, True),
+    "下檔捕獲": (0.10, False),
     "費用率":   (0.15, False),
+    "規模":     (0.10, True),
 }
 
 
@@ -113,7 +114,7 @@ def quant_score(table: pd.DataFrame, weights: dict[str, float], group: str = "�
     return score * 100
 
 
-QUAL_FACTORS = ["流動性", "發行商實力", "追蹤品質", "成本結構", "策略適配"]
+QUAL_FACTORS = ["投資團隊", "投資流程", "風險控管", "成本", "營運與流動性"]
 
 
 def qual_score(qual: pd.DataFrame) -> pd.Series:
