@@ -48,5 +48,8 @@ pages = {
         st.Page("screens/stress.py", title="壓力測試"),
         st.Page("screens/attribution.py", title="績效歸因"),
     ],
+    "說明": [
+        st.Page("screens/manual.py", title="使用說明"),
+    ],
 }
 st.navigation(pages).run()

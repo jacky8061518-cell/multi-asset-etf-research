@@ -183,6 +183,81 @@ _UNIVERSE = [
     ("NTSX", "WisdomTree 90/60 效率核心",   "多重資產", "成長配置", P, ETF),
     ("GAL",  "SPDR 全球配置",               "多重資產", "穩健配置", A, ETF),
     ("RPAR", "RPAR 風險平價",               "多重資產", "風險平價", A, ETF),
+    # ════════════════════════ 美國主動共同基金 ════════════════════════
+    # 美國股票
+    ("AGTHX", "美國資本集團 美國成長基金（Growth Fund of America）", "股票", "美國成長股", A, MF),
+    ("ANCFX", "美國資本集團 基本投資人",           "股票", "美國大型股",   A, MF),
+    ("AIVSX", "美國資本集團 美國投資公司（ICA）",   "股票", "美國大型股",   A, MF),
+    ("AWSHX", "美國資本集團 華盛頓互惠",           "股票", "美國價值股",   A, MF),
+    ("FCNTX", "富達 Contrafund",                   "股票", "美國成長股",   A, MF),
+    ("FBGRX", "富達 藍籌成長基金",                 "股票", "美國成長股",   A, MF),
+    ("FMAGX", "富達 麥哲倫",                       "股票", "美國大型股",   A, MF),
+    ("FLPSX", "富達 低價股",                       "股票", "美國中型股",   A, MF),
+    ("PRGFX", "普徠仕 成長股票",                   "股票", "美國成長股",   A, MF),
+    ("TRBCX", "普徠仕 藍籌成長",                   "股票", "美國成長股",   A, MF),
+    ("PRNHX", "普徠仕 新視野（小型成長）",         "股票", "美國小型股",   A, MF),
+    ("DODGX", "Dodge & Cox 股票",                  "股票", "美國價值股",   A, MF),
+    ("VWNFX", "Vanguard Windsor II",               "股票", "美國價值股",   A, MF),
+    ("VPMCX", "Vanguard PRIMECAP",                 "股票", "美國大型股",   A, MF),
+    ("VEIPX", "Vanguard 股票收益",                 "股票", "美國股利",     A, MF),
+    ("VDIGX", "Vanguard 股利成長基金",             "股票", "美國股利",     A, MF),
+    ("PRBLX", "Parnassus 核心股票（ESG）",         "股票", "美國大型股",   A, MF),
+    ("JLGMX", "摩根 美國大型成長",                 "股票", "美國成長股",   A, MF),
+    ("MEIIX", "MFS 價值",                          "股票", "美國價值股",   A, MF),
+    ("OAKMX", "Oakmark 美國價值",                  "股票", "美國價值股",   A, MF),
+    ("FKGRX", "富蘭克林 成長",                     "股票", "美國成長股",   A, MF),
+    # 全球與國際股票
+    ("ANWPX", "美國資本集團 新視野（全球）",       "股票", "全球股票",     A, MF),
+    ("SMCWX", "美國資本集團 全球小型股",           "股票", "全球股票",     A, MF),
+    ("CWGIX", "美國資本集團 全球成長收益",         "股票", "全球股票",     A, MF),
+    ("AEPGX", "美國資本集團 歐洲太平洋成長",       "股票", "已開發非美",   A, MF),
+    ("DODFX", "Dodge & Cox 國際股票",              "股票", "已開發非美",   A, MF),
+    ("OAKIX", "Oakmark 國際",                      "股票", "已開發非美",   A, MF),
+    ("NEWFX", "美國資本集團 新世界（新興市場）",   "股票", "新興市場",     A, MF),
+    ("ODMAX", "景順 開發中市場",                   "股票", "新興市場",     A, MF),
+    ("PRASX", "普徠仕 新亞洲",                     "股票", "新興亞洲",     A, MF),
+    ("MAPTX", "Matthews 太平洋老虎",               "股票", "新興亞洲",     A, MF),
+    # 債券
+    ("PTTRX", "PIMCO 總報酬債券",                  "債券", "綜合債",       A, MF),
+    ("DODIX", "Dodge & Cox 收益",                  "債券", "綜合債",       A, MF),
+    ("MWTRX", "MetWest 總報酬債券",                "債券", "綜合債",       A, MF),
+    ("DBLTX", "DoubleLine 總報酬債券",             "債券", "綜合債",       A, MF),
+    ("ABNDX", "美國資本集團 美國債券基金",         "債券", "綜合債",       A, MF),
+    ("PIMIX", "PIMCO 多元收益",                    "債券", "多重策略債",   A, MF),
+    ("PTSHX", "PIMCO 短期債券",                    "債券", "短期/貨幣",    A, MF),
+    ("VFSUX", "Vanguard 短期投資級債",             "債券", "投資級公司債", A, MF),
+    ("VFIDX", "Vanguard 中期投資級債",             "債券", "投資級公司債", A, MF),
+    ("VWITX", "Vanguard 中期免稅市政債",           "債券", "市政債",       A, MF),
+    ("PFORX", "PIMCO 國際債券（美元避險）",        "債券", "國際債",       A, MF),
+    ("TGBAX", "富蘭克林坦伯頓 全球債券",           "債券", "國際債",       A, MF),
+    ("VWEHX", "Vanguard 高收益公司債",             "債券", "高收益債",     A, MF),
+    ("AHITX", "美國資本集團 美國高收益",           "債券", "高收益債",     A, MF),
+    ("PHIYX", "PIMCO 高收益債券",                  "債券", "高收益債",     A, MF),
+    ("FAGIX", "富達 資本與收益",                   "債券", "高收益債",     A, MF),
+    ("FFRHX", "富達 浮動利率高收益",               "債券", "浮動利率/貸款", A, MF),
+    ("PEBIX", "PIMCO 新興市場債券",                "債券", "新興市場債",   A, MF),
+    ("TGEIX", "TCW 新興市場收益",                  "債券", "新興市場債",   A, MF),
+    # 另類
+    ("CSRSX", "Cohen & Steers 不動產",             "另類", "不動產",       A, MF),
+    ("FRESX", "富達 不動產投資",                   "另類", "不動產",       A, MF),
+    ("PCRIX", "PIMCO 商品實質報酬",                "另類", "商品",         A, MF),
+    ("AQMIX", "AQR 管理期貨",                      "另類", "管理期貨",     A, MF),
+    ("MERFX", "Merger Fund 併購套利",              "另類", "市場中性",     A, MF),
+    # 多重資產（平衡型、收益型）
+    ("ABALX", "美國資本集團 美國平衡",             "多重資產", "成長配置", A, MF),
+    ("VWELX", "Vanguard Wellington 平衡",          "多重資產", "成長配置", A, MF),
+    ("DODBX", "Dodge & Cox 平衡",                  "多重資產", "成長配置", A, MF),
+    ("FBALX", "富達 平衡",                         "多重資產", "成長配置", A, MF),
+    ("PRWCX", "普徠仕 資本增值",                   "多重資產", "成長配置", A, MF),
+    ("VWINX", "Vanguard Wellesley 收益",           "多重資產", "保守配置", A, MF),
+    ("AMECX", "美國資本集團 美國收益基金",         "多重資產", "穩健配置", A, MF),
+    ("CAIBX", "美國資本集團 資本收益建構",         "多重資產", "穩健配置", A, MF),
+    ("BIICX", "貝萊德 多元資產收益",               "多重資產", "穩健配置", A, MF),
+    ("MALOX", "貝萊德 全球配置",                   "多重資產", "穩健配置", A, MF),
+    ("FKINX", "富蘭克林 收益",                     "多重資產", "穩健配置", A, MF),
+    ("JNBSX", "摩根 收益建構",                     "多重資產", "穩健配置", A, MF),
+    ("PRPFX", "Permanent Portfolio 永久組合",      "多重資產", "穩健配置", A, MF),
+    ("AQRIX", "AQR 多元資產（風險平價）",          "多重資產", "風險平價", A, MF),
 ]
 
 ASSET_CLASSES = ["股票", "債券", "另類", "多重資產"]
@@ -253,11 +328,15 @@ DQ_REF = {
     "0P00000JN5": "MCHI", "0P0001I7J9": "MCHI", "0P00015GS6": "AAXJ",
     "0P0001843D": "GDX", "0P000063G7": "XLE", "0P00001E4H": "VNQI",
     "0P00000WAL": "BNDX", "SCUIX": "IWM", "SMDIX": "VO",
+    "PRNHX": "IWM", "FLPSX": "VO", "PRASX": "AAXJ", "MAPTX": "AAXJ", "VWITX": "MUB",
+    "PFORX": "BNDX", "TGBAX": "BWX", "PTSHX": "SHY", "VFSUX": "VCSH", "FFRHX": "BKLN",
+    "AEPGX": "EFA", "DODFX": "EFA", "OAKIX": "EFA", "ANWPX": "ACWI", "SMCWX": "ACWI",
+    "CWGIX": "ACWI", "PCRIX": "DBC", "AQMIX": "DBMF",
 }
 
 # ───────────────────────── 法規 ─────────────────────────
 # 參考《證券投資信託基金管理辦法》及組合型基金公開說明書之投資限制
-COMMODITY_LIKE = {"GLD", "IAU", "SLV", "DBC", "GSG", "PDBC", "DBMF", "KMLM"}
+COMMODITY_LIKE = {"GLD", "IAU", "SLV", "DBC", "GSG", "PDBC", "DBMF", "KMLM", "PCRIX", "AQMIX"}
 REG_LIMITS = {
     "min_funds": 5,          # 子基金至少 5 檔
     "max_single": 0.30,      # 單一子基金不超過淨資產 30%

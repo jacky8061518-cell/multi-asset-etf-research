@@ -83,6 +83,7 @@ def fix_unadjusted_distributions(rets: pd.DataFrame, refs: dict[str, str],
     以參考指標當日與前一日報酬迴歸（處理盧森堡、台灣等市場的時差），條件：
       1. 當日殘差低於 -z 個穩健標準差，且殘差本身低於 min_resid
       2. 前後三日殘差合計仍低於 -z 個標準差（時差造成的落差會在隔日回補，配息不會）
+      3. 當日淨值實際下跌逾 3%（排除參考指標本身異常造成的誤判）
     符合者當日報酬改以模型推估值取代。回傳（修正後報酬, 修正紀錄）。
     """
     import numpy as np
@@ -107,7 +108,8 @@ def fix_unadjusted_distributions(rets: pd.DataFrame, refs: dict[str, str],
         resid = df["y"] - pred
         sigma = 1.4826 * (resid - resid.median()).abs().median()
         r3 = resid.rolling(3, center=True, min_periods=2).sum()
-        hit = (resid < -z * sigma) & (resid < min_resid) & (r3 < -z * sigma)
+        hit = ((resid < -z * sigma) & (resid < min_resid) & (r3 < -z * sigma)
+               & (df["y"] < -0.03))                      # 配息必然使淨值實際下跌
         for d in resid.index[hit]:
             log.append({"代碼": fund, "日期": d, "原始報酬": df.loc[d, "y"],
                         "修正後報酬": pred[d], "參考代碼": ref, "處理": "未還原配息推估"})
